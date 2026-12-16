@@ -41,7 +41,11 @@ git -C "$APP_DIR" pull origin master
 
 # ── [2] Composer install (production, no dev) ─────────────────────────────────
 echo "[2/6] Installing composer dependencies..."
-composer install --no-dev --optimize-autoloader --no-interaction
+# --no-scripts: Hostinger disables proc_open, which Composer needs to run its
+# post-autoload-dump hook (`php artisan package:discover`). Run it directly
+# instead — artisan itself doesn't need proc_open.
+composer install --no-dev --optimize-autoloader --no-interaction --no-scripts
+php artisan package:discover --ansi
 
 # ── [3] Artisan: migrate + cache ──────────────────────────────────────────────
 echo "[3/6] Running migrations and caching config..."
