@@ -14,6 +14,15 @@
     $thumb = function ($item) {
         if ($item->type === 'video' && $item->video_preview_image) return asset($item->video_preview_image);
         if ($item->link && $item->type !== 'video') return asset($item->link);
+
+        // Text posts have no main image — fall back to the first image
+        // embedded in the article content, if there is one.
+        if ($item->content && preg_match('/<img[^>]+src=["\']([^"\']+)["\']/i', $item->content, $m)) {
+            return Str::startsWith($m[1], ['http://', 'https://', '//', 'data:'])
+                ? $m[1]
+                : asset(ltrim($m[1], '/'));
+        }
+
         return null;
     };
 

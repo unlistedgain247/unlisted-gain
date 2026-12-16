@@ -77,7 +77,12 @@
         tinycomments_mode: 'embedded',
         contextmenu: 'link image table',
         a11y_advanced_options: true,
+        // Save uploaded images as root-relative "/images/..." paths. The
+        // default (relative_urls: true) stores "images/..." with no leading
+        // slash, which breaks on nested pages.
         convert_urls: true,
+        relative_urls: false,
+        remove_script_host: true,
         document_base_url: window.location.origin + '/',
         images_upload_handler: thesis_image_upload_handler,
         automatic_uploads: true,

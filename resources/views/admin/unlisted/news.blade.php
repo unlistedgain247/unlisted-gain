@@ -257,7 +257,12 @@ function initUnnEditor() {
         quickbars_selection_toolbar: 'bold italic | quicklink h2 h3 blockquote quickimage quicktable',
         toolbar_mode: 'sliding',
         contextmenu: 'link image table',
+        // Save uploaded images as root-relative "/images/..." paths. The
+        // default (relative_urls: true) stores "images/..." with no leading
+        // slash, which breaks on nested pages like /unlisted-shares/news/{id}.
         convert_urls: true,
+        relative_urls: false,
+        remove_script_host: true,
         document_base_url: window.location.origin + '/',
         images_upload_handler: unn_image_upload_handler,
         automatic_uploads: true,
