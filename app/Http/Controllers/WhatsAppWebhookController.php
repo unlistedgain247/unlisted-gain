@@ -36,9 +36,23 @@ class WhatsAppWebhookController extends Controller
     public function receive(Request $request): Response
     {
         $payload = $request->all();
-        Log::info('WhatsApp webhook payload', $payload);
+        // Logged as a JSON string: Monolog's normalizer truncates the payload
+        // ("Over 9 levels deep") and would hide the error details.
+        Log::info('WhatsApp webhook payload: ' . json_encode($payload));
 
         try {
+            $statuses = data_get($payload, 'entry.0.changes.0.value.statuses', []);
+
+            foreach ($statuses as $status) {
+                if (($status['status'] ?? null) === 'failed') {
+                    Log::error('WhatsApp message delivery failed: ' . json_encode([
+                        'message_id' => $status['id'] ?? null,
+                        'recipient'  => $status['recipient_id'] ?? null,
+                        'errors'     => $status['errors'] ?? [],
+                    ]));
+                }
+            }
+
             $messages = data_get($payload, 'entry.0.changes.0.value.messages', []);
 
             foreach ($messages as $message) {
